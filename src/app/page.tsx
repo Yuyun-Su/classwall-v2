@@ -86,11 +86,11 @@ export default function Home() {
             }}
             className="max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base"
           >
-            一道屬於這間教室的匿名問答牆——
+            一道屬於這間教室的匿名訂飲料牆——
             <span className="font-display italic text-foreground">
-              想問什麼，就大方問
+              想喝什麼，就直接點
             </span>
-            。 即時同步、按讚衝榜、誰都看得到。
+            。 即時同步、熱門品項衝榜、誰都看得到。
           </motion.p>
 
           <motion.div
@@ -100,8 +100,8 @@ export default function Home() {
             }}
             className="flex flex-wrap items-center gap-2 pt-1"
           >
-            <StatsPill label="問題" value={questions.length} />
-            <StatsPill label="總 +1" value={totalLikes} accent />
+            <StatsPill label="訂單" value={questions.length} />
+            <StatsPill label="人氣 +1" value={totalLikes} accent />
             <span className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 backdrop-blur-md px-3 py-1.5 text-[12px]">
               <span className="live-dot" aria-hidden />
               <span className="text-muted-foreground">即時連線中</span>
@@ -109,13 +109,13 @@ export default function Home() {
           </motion.div>
         </motion.header>
 
-        {/* ============ 發問區 ============ */}
-        <section aria-label="發問區">
+        {/* ============ 下單區 ============ */}
+        <section aria-label="下單區">
           <QuestionForm />
         </section>
 
-        {/* ============ 問題列表 ============ */}
-        <section aria-label="問題列表" className="flex flex-col gap-3">
+        {/* ============ 訂單列表 ============ */}
+        <section aria-label="訂單列表" className="flex flex-col gap-3">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -123,10 +123,10 @@ export default function Home() {
             className="flex items-baseline justify-between gap-3"
           >
             <h2 className="font-display text-2xl tracking-tight sm:text-3xl">
-              牆上的問題
+              今日飲料單
             </h2>
             <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
-              依讚數排序 · 每頁 {PAGE_SIZE} 題
+              依人氣排序 · 每頁 {PAGE_SIZE} 筆
             </span>
           </motion.div>
 
@@ -143,10 +143,10 @@ export default function Home() {
               className="rounded-2xl border border-dashed border-border/70 bg-card/40 py-16 text-center"
             >
               <p className="font-display text-2xl italic text-muted-foreground">
-                還沒有人發問
+                還沒有人下單
               </p>
               <p className="mt-2 text-sm text-muted-foreground/80">
-                你來當第一個 ✨
+                你來開第一杯 ✨
               </p>
             </motion.div>
           ) : (

@@ -7,14 +7,26 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
-const MAX = 500;
-const CHIPS = ["匿名", "全班可見", "即時同步"];
+const MAX = 120;
+const CHIPS = ["匿名下單", "全班可見", "即時同步"];
 
 export function QuestionForm() {
-  const [content, setContent] = useState("");
+  const [drinkName, setDrinkName] = useState("");
+  const [sugarLevel, setSugarLevel] = useState("");
+  const [iceLevel, setIceLevel] = useState("");
+  const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flashKey, setFlashKey] = useState(0); // 送出成功 flash ring
+
+  const content = [
+    `飲料：${drinkName.trim()}`,
+    `甜度：${sugarLevel.trim() || "正常"}`,
+    `冰塊：${iceLevel.trim() || "正常"}`,
+    note.trim() ? `備註：${note.trim()}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const length = content.length;
   const ratio = Math.min(length / MAX, 1);
@@ -22,22 +34,24 @@ export function QuestionForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmed = content.trim();
-    if (!trimmed) return;
+    if (!drinkName.trim()) return;
 
     setSubmitting(true);
     setError(null);
 
     const { error: insertError } = await supabase
       .from("questions")
-      .insert({ content: trimmed });
+      .insert({ content });
 
     setSubmitting(false);
     if (insertError) {
       setError(insertError.message);
       return;
     }
-    setContent("");
+    setDrinkName("");
+    setSugarLevel("");
+    setIceLevel("");
+    setNote("");
     setFlashKey((k) => k + 1);
   }
 
@@ -71,12 +85,49 @@ export function QuestionForm() {
         ))}
       </div>
 
+      <input
+        value={drinkName}
+        onChange={(e) => setDrinkName(e.target.value)}
+        placeholder="飲料名稱（必填）例如：珍珠奶茶"
+        maxLength={40}
+        disabled={submitting}
+        className={cn(
+          "w-full rounded-xl border border-border/60 bg-background/40 px-3 py-2 text-[15px]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
+        )}
+      />
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <input
+          value={sugarLevel}
+          onChange={(e) => setSugarLevel(e.target.value)}
+          placeholder="甜度（半糖、微糖、無糖）"
+          maxLength={20}
+          disabled={submitting}
+          className={cn(
+            "w-full rounded-xl border border-border/60 bg-background/40 px-3 py-2 text-[15px]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
+          )}
+        />
+        <input
+          value={iceLevel}
+          onChange={(e) => setIceLevel(e.target.value)}
+          placeholder="冰塊（正常、少冰、去冰）"
+          maxLength={20}
+          disabled={submitting}
+          className={cn(
+            "w-full rounded-xl border border-border/60 bg-background/40 px-3 py-2 text-[15px]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70"
+          )}
+        />
+      </div>
+
       <Textarea
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        placeholder="想問什麼？匿名發問，全班都看得到..."
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="備註（選填）例如：珍珠換仙草、少奶"
         maxLength={MAX}
-        rows={3}
+        rows={2}
         disabled={submitting}
         className={cn(
           "resize-none border-transparent bg-transparent text-[15px] leading-relaxed",
@@ -127,10 +178,12 @@ export function QuestionForm() {
 
           <motion.button
             type="submit"
-            disabled={submitting || content.trim().length === 0}
+            disabled={submitting || drinkName.trim().length === 0}
             whileTap={{ scale: 0.96 }}
             whileHover={
-              submitting || content.trim().length === 0 ? undefined : { y: -1 }
+              submitting || drinkName.trim().length === 0
+                ? undefined
+                : { y: -1 }
             }
             className={cn(
               "group inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-full",
@@ -159,7 +212,7 @@ export function QuestionForm() {
               </>
             ) : (
               <>
-                <span>送出問題</span>
+                <span>送出訂單</span>
                 <motion.span
                   aria-hidden
                   className="inline-block"
